@@ -874,3 +874,18 @@ mod tokio {
         validate_cornell(models, mats);
     }
 }
+
+#[test]
+fn test_mtl_color_with_missing_values() {
+    let load = |line: &str| {
+        let mtl = format!("newmtl a\n{line}\n");
+        load_mtl_buf(&mut Cursor::new(mtl)).map(|(materials, _)| materials[0].diffuse)
+    };
+    assert_eq!(load("Kd 0.8").unwrap(), Some([0.8, 0.8, 0.8]));
+    assert_eq!(load("Kd 0.1 0.2 0.3").unwrap(), Some([0.1, 0.2, 0.3]));
+    assert_eq!(load("Kd").unwrap_err(), LoadError::MaterialParseError);
+    assert_eq!(
+        load("Kd 0.1 0.2").unwrap_err(),
+        LoadError::MaterialParseError
+    );
+}
